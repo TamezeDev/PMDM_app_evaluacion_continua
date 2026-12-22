@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DevoxxGenieProjectScanSettings">
+    <option name="useGitIgnore" value="true" />
+    <option name="excludeJavaDoc" value="false" />
+    <option name="excludedDirectories">
+      <list>
+        <option value="build" />
+        <option value=".git" />
+        <option value="bin" />
+        <option value="out" />
+        <option value="target" />
+        <option value="node_modules" />
+        <option value=".idea" />
+      </list>
+    </option>
+    <option name="excludedFiles">
+      <list>
+        <option value="package-lock.json" />
+        <option value="yarn.lock" />
+        <option value=".env" />
+        <option value="build.gradle" />
+        <option value="settings.gradle" />
+      </list>
+    </option>
+    <option name="includedFileExtensions">
+      <list>
+        <option value="java" />
+        <option value="kt" />
+        <option value="groovy" />
+        <option value="scala" />
+        <option value="xml" />
+        <option value="json" />
+        <option value="yaml" />
+        <option value="yml" />
+        <option value="properties" />
+        <option value="txt" />
+        <option value="md" />
+        <option value="js" />
+        <option value="ts" />
+        <option value="css" />
+        <option value="scss" />
+        <option value="html" />
+      </list>
+    </option>
+    <option name="ragExcludedDirectories">
+      <list />
+    </option>
+  </component>
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="ProjectRootManager" version="2" languageLevel="JDK_25" project-jdk-name="jbr-25" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/build/classes" />
+  </component>
+  <component name="ProjectType">
+    <option name="id" value="Android" />
+  </component>
+</project>
