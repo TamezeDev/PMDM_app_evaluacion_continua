@@ -13,10 +13,15 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -33,8 +38,24 @@ fun VideoGamesMainScreen(
     viewModel: VideoGamesViewModel = viewModel()
 ) {
     val uiState = viewModel.uiState
+    val mensaje = viewModel.mensajeAviso
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(mensaje) {
+        if (mensaje != null) {
+            val esBorrado = mensaje.contains("eliminado")
+            val resultado = snackbarHostState.showSnackbar(
+                message = mensaje,
+                actionLabel = if (esBorrado) "Deshacer" else null,
+                duration = SnackbarDuration.Short
+            )
+            if (resultado == SnackbarResult.ActionPerformed) viewModel.deshacerBorrado()
+            viewModel.limpiarAvisoSnackBar()
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         contentColor = MaterialTheme.colorScheme.primary,
         topBar = {
             CenterAlignedTopAppBar(
@@ -79,10 +100,13 @@ fun VideoGamesMainScreen(
                     Text(uiState.mensaje)
                 }
 
-                is VideoGamesListState.Exito -> VideoGamesList(
-                    uiState.videojuegos,
-                    onEditar = {},
-                    onEliminar = { viewModel.eliminarVideojuego(it) })
+                is VideoGamesListState.Exito -> {
+                    VideoGamesList(
+                        uiState.videojuegos,
+                        onEditar = {},
+                        onEliminar = { viewModel.eliminarVideojuego(it) })
+
+                }
             }
         }
 

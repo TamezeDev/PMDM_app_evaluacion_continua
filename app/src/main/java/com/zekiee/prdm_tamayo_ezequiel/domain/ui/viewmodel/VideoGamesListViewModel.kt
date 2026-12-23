@@ -12,7 +12,9 @@ import com.zekiee.prdm_tamayo_ezequiel.domain.ui.state.VideoGamesListState
 class VideoGamesViewModel : ViewModel() {
     private var listaActual = DatosIniciales.videojuegosIniciales.toMutableList()
     val categorias: List<Categoria> = DatosIniciales.listaCategorias
-    var uiState by mutableStateOf<VideoGamesListState>(VideoGamesListState.Exito(listaActual))
+    var uiState by mutableStateOf<VideoGamesListState>(
+        VideoGamesListState.Exito(listaActual)
+    )
         private set
 
     var textoBusqueda by mutableStateOf("")
@@ -21,6 +23,11 @@ class VideoGamesViewModel : ViewModel() {
     var categoriaSeleccionada by mutableStateOf<Categoria?>(null)
         private set
 
+    var mensajeAviso by mutableStateOf<String?>(null)
+        private set
+
+    private var ultimoJuegoBorrado: Videojuego? = null
+    private var ultimaPosicionEliminado: Int = -1
 
     fun onCambiarTexto(texto: String) {
         textoBusqueda = texto
@@ -32,19 +39,42 @@ class VideoGamesViewModel : ViewModel() {
         filtrarVideoJuego()
     }
 
+    fun deshacerBorrado() {
+        uiState = VideoGamesListState.Cargando
+        val juego = ultimoJuegoBorrado ?: return
+
+        listaActual.add(ultimaPosicionEliminado, juego)
+        ultimaPosicionEliminado = -1;
+        ultimoJuegoBorrado = null
+        filtrarVideoJuego()
+    }
+
+    fun limpiarAvisoSnackBar() {
+        mensajeAviso = null
+        ultimoJuegoBorrado = null
+        ultimaPosicionEliminado = -1
+    }
+
     fun eliminarVideojuego(id: Int) {
         uiState = VideoGamesListState.Cargando
-        listaActual.removeIf { it.id == id }
-        filtrarVideoJuego()
+        val index = listaActual.indexOfFirst { it.id == id }
+        if (index != -1) {
+            ultimoJuegoBorrado = listaActual[index]
+            ultimaPosicionEliminado = index
+            listaActual.removeAt(index)
+            mensajeAviso = "Videojuego eliminado: ${ultimoJuegoBorrado?.titulo}"
+            filtrarVideoJuego()
+        }
     }
 
     fun aniadirVideoJuego(videoJuego: Videojuego) {
         uiState = VideoGamesListState.Cargando
         listaActual.add(videoJuego)
+        mensajeAviso = "Videojuego añadido ${videoJuego.titulo}"
         filtrarVideoJuego()
     }
 
-    fun filtrarVideoJuego() {
+    private fun filtrarVideoJuego() {
         val listaFiltrada = listaActual.filter { juego ->
             val coincideTexto =
                 textoBusqueda.isBlank() || juego.titulo.contains(textoBusqueda, ignoreCase = true)
