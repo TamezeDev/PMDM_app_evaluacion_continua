@@ -29,9 +29,12 @@ import com.zekiee.prdm_tamayo_ezequiel.domain.entity.Videojuego
 @Composable
 fun VideoGameItem(videoJuego: Videojuego, onEdit: () -> Unit, onRemove: () -> Unit) {
     Card(
-        onClick = onEdit, modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(
+        onClick = onEdit,
+        modifier = Modifier.fillMaxWidth(),
+        elevation = CardDefaults.cardElevation(2.dp),
+        colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            contentColor = MaterialTheme.colorScheme.onPrimary,
         )
     ) {
         Row(
@@ -49,7 +52,7 @@ fun VideoGameItem(videoJuego: Videojuego, onEdit: () -> Unit, onRemove: () -> Un
                     .padding(20.dp)
             ) {
                 Text(
-                    text = "${videoJuego.titulo}",
+                    text = videoJuego.titulo,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleMedium
@@ -67,7 +70,7 @@ fun VideoGameItem(videoJuego: Videojuego, onEdit: () -> Unit, onRemove: () -> Un
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = "${if (videoJuego.completado) "Videojuego completado" else "Por hacer"}",
+                        text = if (videoJuego.completado) "Videojuego completado" else "Por hacer",
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodyMedium
@@ -89,7 +92,7 @@ fun VideoGameItem(videoJuego: Videojuego, onEdit: () -> Unit, onRemove: () -> Un
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = "Eliminar",
-                    tint = Color.Red
+                    tint = Color.Magenta
                 )
             }
 
@@ -97,9 +100,9 @@ fun VideoGameItem(videoJuego: Videojuego, onEdit: () -> Unit, onRemove: () -> Un
     }
 }
 
-@Preview
+@Preview(showBackground = true)
 @Composable
-fun VideoGameItem() {
+fun VideoGameItemPreview() {
     VideoGameItem(
         videoJuego = Videojuego(
             1, "The Legend of Zelda: Ocarina of time",

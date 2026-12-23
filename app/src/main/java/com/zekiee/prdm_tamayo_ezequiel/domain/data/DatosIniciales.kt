@@ -21,4 +21,12 @@ object DatosIniciales {
         Videojuego(14, "Baldur's Gate 3", Categoria.RPG, 130, true),
         Videojuego(15, "Hades", Categoria.Indie, 50, false)
     )
+    val listaCategorias: List<Categoria> = listOf(
+        Categoria.Accion,
+        Categoria.Deportes,
+        Categoria.Indie,
+        Categoria.Aventura,
+        Categoria.Estrategia,
+        Categoria.RPG
+    )
 }
