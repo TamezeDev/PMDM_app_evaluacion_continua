@@ -1,4 +1,4 @@
-package com.zekiee.prdm_tamayo_ezequiel.domain.ui.screens
+package com.zekiee.prdm_tamayo_ezequiel.ui.screens
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,10 +27,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.zekiee.prdm_tamayo_ezequiel.domain.ui.components.SearchVideoGameBox
-import com.zekiee.prdm_tamayo_ezequiel.domain.ui.components.VideoGamesList
-import com.zekiee.prdm_tamayo_ezequiel.domain.ui.state.VideoGamesListState
-import com.zekiee.prdm_tamayo_ezequiel.domain.ui.viewmodel.VideoGamesViewModel
+import com.zekiee.prdm_tamayo_ezequiel.ui.components.SearchVideoGameBox
+import com.zekiee.prdm_tamayo_ezequiel.ui.components.VideoGamesList
+import com.zekiee.prdm_tamayo_ezequiel.ui.state.VideoGamesListState
+import com.zekiee.prdm_tamayo_ezequiel.ui.viewmodel.VideoGamesViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

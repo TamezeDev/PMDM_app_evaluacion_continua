@@ -1,4 +1,4 @@
-package com.zekiee.prdm_tamayo_ezequiel.domain.ui.components
+package com.zekiee.prdm_tamayo_ezequiel.ui.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

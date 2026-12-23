@@ -6,7 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
-import com.zekiee.prdm_tamayo_ezequiel.domain.ui.screens.VideoGamesMainScreen
+import com.zekiee.prdm_tamayo_ezequiel.ui.screens.VideoGamesMainScreen
 import com.zekiee.prdm_tamayo_ezequiel.ui.theme.PRDM_Tamayo_EzequielTheme
 
 class MainActivity : ComponentActivity() {

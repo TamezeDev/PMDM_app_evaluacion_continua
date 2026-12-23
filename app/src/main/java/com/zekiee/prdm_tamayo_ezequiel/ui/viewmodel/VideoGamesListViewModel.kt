@@ -1,4 +1,4 @@
-package com.zekiee.prdm_tamayo_ezequiel.domain.ui.viewmodel
+package com.zekiee.prdm_tamayo_ezequiel.ui.viewmodel
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import com.zekiee.prdm_tamayo_ezequiel.domain.data.DatosIniciales
 import com.zekiee.prdm_tamayo_ezequiel.domain.entity.Categoria
 import com.zekiee.prdm_tamayo_ezequiel.domain.entity.Videojuego
-import com.zekiee.prdm_tamayo_ezequiel.domain.ui.state.VideoGamesListState
+import com.zekiee.prdm_tamayo_ezequiel.ui.state.VideoGamesListState
 
 class VideoGamesViewModel : ViewModel() {
     private var listaActual = DatosIniciales.videojuegosIniciales.toMutableList()
@@ -44,7 +44,7 @@ class VideoGamesViewModel : ViewModel() {
         val juego = ultimoJuegoBorrado ?: return
 
         listaActual.add(ultimaPosicionEliminado, juego)
-        ultimaPosicionEliminado = -1;
+        ultimaPosicionEliminado = -1
         ultimoJuegoBorrado = null
         filtrarVideoJuego()
     }
@@ -67,10 +67,16 @@ class VideoGamesViewModel : ViewModel() {
         }
     }
 
-    fun aniadirVideoJuego(videoJuego: Videojuego) {
+    fun aniadirVideoJuego(
+        titulo: String,
+        categoria: Categoria,
+        horasJugadas: Int,
+        completado: Boolean
+    ) {
         uiState = VideoGamesListState.Cargando
-        listaActual.add(videoJuego)
-        mensajeAviso = "Videojuego añadido ${videoJuego.titulo}"
+        val idUltimo = listaActual.last().id
+        listaActual.add(Videojuego(idUltimo + 1, titulo, categoria, horasJugadas, completado))
+        mensajeAviso = "Videojuego añadido $titulo"
         filtrarVideoJuego()
     }
 

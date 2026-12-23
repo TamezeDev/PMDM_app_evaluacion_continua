@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -37,6 +38,10 @@ android {
 }
 
 dependencies {
+    // Navigation3 + Serializable
+    implementation(libs.androidx.navigation3.runtime)
+    implementation(libs.androidx.navigation3.ui)
+    implementation(libs.kotlinx.serialization.core)
     // ViewModel
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     // Icons

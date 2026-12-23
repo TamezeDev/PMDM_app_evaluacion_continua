@@ -1,4 +1,4 @@
-package com.zekiee.prdm_tamayo_ezequiel.domain.ui.state
+package com.zekiee.prdm_tamayo_ezequiel.ui.state
 
 import com.zekiee.prdm_tamayo_ezequiel.domain.entity.Videojuego
 
