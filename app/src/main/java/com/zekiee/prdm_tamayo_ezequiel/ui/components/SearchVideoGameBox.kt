@@ -34,10 +34,11 @@ fun SearchVideoGameBox(
     textSearch: String,
     onCambiarTexto: (text: String) -> Unit,
     categorias: List<Categoria>,
+    categoriaSeleccionada: Categoria?,
     onFiltrarCategoria: (categoria: Categoria?) -> Unit
 ) {
     var expandido by rememberSaveable { mutableStateOf(false) }
-    var categoriaSeleccionada by rememberSaveable { mutableStateOf<Categoria?>(null) }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -60,10 +61,9 @@ fun SearchVideoGameBox(
         )
 
         Spacer(modifier = Modifier.height(8.dp))
+
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(let { 16.dp }),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Start
         ) {
@@ -83,14 +83,12 @@ fun SearchVideoGameBox(
                     containerColor = MaterialTheme.colorScheme.surface
                 ) {
                     DropdownMenuItem(text = { Text("Todas") }, onClick = {
-                        categoriaSeleccionada = null
                         expandido = false
                         onFiltrarCategoria(null)
                     })
 
                     categorias.forEach { categoria ->
-                        DropdownMenuItem(text = { Text(categoria.toString()) }, onClick = {
-                            categoriaSeleccionada = categoria
+                        DropdownMenuItem(text = { Text(categoria.name) }, onClick = {
                             expandido = false
                             onFiltrarCategoria(categoria)
                         })
@@ -103,9 +101,14 @@ fun SearchVideoGameBox(
 
 @Preview(showBackground = true)
 @Composable
-fun SearchVideoGameBox() {
+fun SearchVideoGameBoxPreview() {
     SearchVideoGameBox(
-        textSearch = "", onCambiarTexto = {}, categorias = listOf(
+        textSearch = "",
+        onCambiarTexto = {},
+        categorias = listOf(
             Categoria.Aventura, Categoria.Estrategia, Categoria.RPG
-        ), onFiltrarCategoria = {})
+        ),
+        categoriaSeleccionada = null,
+        onFiltrarCategoria = {}
+    )
 }

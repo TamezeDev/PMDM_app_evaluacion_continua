@@ -11,9 +11,12 @@ import com.zekiee.prdm_tamayo_ezequiel.ui.state.VideoGamesListState
 
 class VideoGamesViewModel : ViewModel() {
     private var listaActual = DatosIniciales.videojuegosIniciales.toMutableList()
+    private var siguienteId = (listaActual.maxOfOrNull { it.id } ?: 0) + 1
+
     val categorias: List<Categoria> = DatosIniciales.listaCategorias
+
     var uiState by mutableStateOf<VideoGamesListState>(
-        VideoGamesListState.Exito(listaActual)
+        VideoGamesListState.Exito(listaActual.toList())
     )
         private set
 
@@ -24,6 +27,9 @@ class VideoGamesViewModel : ViewModel() {
         private set
 
     var mensajeAviso by mutableStateOf<String?>(null)
+        private set
+
+    var puedeDeshacer by mutableStateOf(false)
         private set
 
     private var ultimoJuegoBorrado: Videojuego? = null
@@ -40,41 +46,40 @@ class VideoGamesViewModel : ViewModel() {
     }
 
     fun deshacerBorrado() {
-        uiState = VideoGamesListState.Cargando
         val juego = ultimoJuegoBorrado ?: return
-
-        listaActual.add(ultimaPosicionEliminado, juego)
-        ultimaPosicionEliminado = -1
-        ultimoJuegoBorrado = null
+        val posicionSegura = ultimaPosicionEliminado.coerceIn(0, listaActual.size)
+        listaActual.add(posicionSegura, juego)
+        limpiarAvisoSnackBar()
         filtrarVideoJuego()
     }
 
     fun limpiarAvisoSnackBar() {
         mensajeAviso = null
+        puedeDeshacer = false
         ultimoJuegoBorrado = null
         ultimaPosicionEliminado = -1
     }
 
     fun eliminarVideojuego(id: Int) {
-        uiState = VideoGamesListState.Cargando
         val index = listaActual.indexOfFirst { it.id == id }
         if (index != -1) {
             ultimoJuegoBorrado = listaActual[index]
             ultimaPosicionEliminado = index
             listaActual.removeAt(index)
+            puedeDeshacer = true
             mensajeAviso = "Videojuego eliminado: ${ultimoJuegoBorrado?.titulo}"
             filtrarVideoJuego()
         }
     }
 
-    fun editarVideoJuego(
-        videoJuegoEditado: Videojuego
-    ) {
-        uiState = VideoGamesListState.Cargando
-        var index = listaActual.indexOfFirst { it.id == videoJuegoEditado.id }
+    fun editarVideoJuego(videoJuegoEditado: Videojuego) {
+        val index = listaActual.indexOfFirst { it.id == videoJuegoEditado.id }
         if (index != -1) {
             listaActual[index] = videoJuegoEditado
-            mensajeAviso = "Videojuego editado ${videoJuegoEditado.titulo}"
+            puedeDeshacer = false
+            ultimoJuegoBorrado = null
+            ultimaPosicionEliminado = -1
+            mensajeAviso = "Videojuego editado: ${videoJuegoEditado.titulo}"
             filtrarVideoJuego()
         }
     }
@@ -82,10 +87,18 @@ class VideoGamesViewModel : ViewModel() {
     fun aniadirVideoJuego(
         titulo: String, categoria: Categoria, horasJugadas: Int, completado: Boolean
     ) {
-        uiState = VideoGamesListState.Cargando
-        val idUltimo = listaActual.last().id
-        listaActual.add(Videojuego(idUltimo + 1, titulo, categoria, horasJugadas, completado))
-        mensajeAviso = "Videojuego añadido $titulo"
+        val nuevoJuego = Videojuego(
+            id = siguienteId++,
+            titulo = titulo.trim(),
+            categoria = categoria,
+            horasJugadas = horasJugadas,
+            completado = completado
+        )
+        listaActual.add(nuevoJuego)
+        puedeDeshacer = false
+        ultimoJuegoBorrado = null
+        ultimaPosicionEliminado = -1
+        mensajeAviso = "Videojuego añadido: ${nuevoJuego.titulo}"
         filtrarVideoJuego()
     }
 
@@ -97,7 +110,6 @@ class VideoGamesViewModel : ViewModel() {
                 textoBusqueda.isBlank() || juego.titulo.contains(textoBusqueda, ignoreCase = true)
             val coincideCategoria =
                 categoriaSeleccionada == null || juego.categoria == categoriaSeleccionada
-
             coincideTexto && coincideCategoria
         }
         uiState = VideoGamesListState.Exito(listaFiltrada)

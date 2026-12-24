@@ -18,7 +18,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -44,7 +43,8 @@ fun VideoGameItem(videoJuego: Videojuego, onEdit: () -> Unit, onRemove: () -> Un
             Text(
                 text = "${videoJuego.id}",
                 maxLines = 1,
-                style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold
             )
             Column(
                 modifier = Modifier
@@ -64,7 +64,7 @@ fun VideoGameItem(videoJuego: Videojuego, onEdit: () -> Unit, onRemove: () -> Un
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    "Horas jugadas: ${videoJuego.horasJugadas}, ",
+                    "Horas jugadas: ${videoJuego.horasJugadas}",
                     maxLines = 1,
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -81,21 +81,18 @@ fun VideoGameItem(videoJuego: Videojuego, onEdit: () -> Unit, onRemove: () -> Un
                             modifier = Modifier.padding(bottom = 5.dp),
                             imageVector = Icons.Default.Done,
                             contentDescription = "Videojuego completado",
-                            tint = Color.Green
+                            tint = MaterialTheme.colorScheme.onPrimary
                         )
                     }
                 }
-
-
             }
             IconButton(onClick = onRemove) {
                 Icon(
                     Icons.Default.Delete,
                     contentDescription = "Eliminar",
-                    tint = Color.Magenta
+                    tint = MaterialTheme.colorScheme.onPrimary
                 )
             }
-
         }
     }
 }
@@ -105,7 +102,13 @@ fun VideoGameItem(videoJuego: Videojuego, onEdit: () -> Unit, onRemove: () -> Un
 fun VideoGameItemPreview() {
     VideoGameItem(
         videoJuego = Videojuego(
-            1, "The Legend of Zelda: Ocarina of time",
-            Categoria.Aventura, 95, true
-        ), {}, { })
+            1,
+            "The Legend of Zelda: Ocarina of Time",
+            Categoria.Aventura,
+            95,
+            true
+        ),
+        {},
+        {}
+    )
 }

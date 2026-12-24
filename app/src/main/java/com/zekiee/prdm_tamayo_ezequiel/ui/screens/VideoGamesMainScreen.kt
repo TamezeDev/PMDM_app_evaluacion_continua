@@ -45,7 +45,7 @@ fun VideoGamesMainScreen(
 
     LaunchedEffect(mensaje) {
         if (mensaje != null) {
-            val esBorrado = mensaje.contains("eliminado")
+            val esBorrado = viewModel.puedeDeshacer
             val resultado = snackbarHostState.showSnackbar(
                 message = mensaje,
                 actionLabel = if (esBorrado) "Deshacer" else null,
@@ -83,9 +83,12 @@ fun VideoGamesMainScreen(
     ) { padding ->
         Column(modifier = Modifier.padding(padding)) {
             SearchVideoGameBox(
-                viewModel.textoBusqueda,
-                { viewModel.onCambiarTexto(it) }, viewModel.categorias,
-                { viewModel.onSeleccionarCategoria(it) })
+                textSearch = viewModel.textoBusqueda,
+                onCambiarTexto = { viewModel.onCambiarTexto(it) },
+                categorias = viewModel.categorias,
+                categoriaSeleccionada = viewModel.categoriaSeleccionada,
+                onFiltrarCategoria = { viewModel.onSeleccionarCategoria(it) }
+            )
             when (uiState) {
                 is VideoGamesListState.Cargando -> Box(
                     modifier = Modifier
@@ -105,6 +108,7 @@ fun VideoGamesMainScreen(
                 is VideoGamesListState.Exito -> {
                     VideoGamesList(
                         uiState.videojuegos,
+                        hayFiltrosActivos = viewModel.textoBusqueda.isBlank() || viewModel.categoriaSeleccionada != null,
                         onEditar = { (idJuego) -> onIrEditar(idJuego) },
                         onEliminar = { viewModel.eliminarVideojuego(it) })
 

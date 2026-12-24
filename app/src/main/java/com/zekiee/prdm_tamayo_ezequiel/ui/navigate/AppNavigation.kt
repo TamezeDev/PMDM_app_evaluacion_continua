@@ -16,7 +16,11 @@ fun AppNavigation() {
 
     NavDisplay(
         backStack = backStack,
-        onBack = { backStack.removeLastOrNull() },
+        onBack = {
+            if (backStack.size > 1) {
+                backStack.removeLastOrNull()
+            }
+        },
         entryProvider = entryProvider {
             entry<VideoJuegosLista> {
                 VideoGamesMainScreen(
@@ -32,7 +36,9 @@ fun AppNavigation() {
                 VideoGameFormScreen(
                     videoJuegoParaEditar = juegoAEditar,
                     onVolver = {
-                        backStack.removeLastOrNull()
+                        if (backStack.size > 1) {
+                            backStack.removeLastOrNull()
+                        }
                     },
                     viewModel = viewModel
                 )

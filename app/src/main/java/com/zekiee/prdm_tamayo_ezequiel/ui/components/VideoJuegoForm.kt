@@ -43,16 +43,17 @@ fun VideojuegoForm(
     var expandido by rememberSaveable { mutableStateOf(false) }
     var titulo by rememberSaveable { mutableStateOf(videojuegoParaEditar?.titulo ?: "") }
     var categoriaSeleccionada by rememberSaveable {
-        mutableStateOf(
-            videojuegoParaEditar?.categoria ?: categorias.first()
-        )
+        mutableStateOf(videojuegoParaEditar?.categoria ?: categorias.first())
     }
     var horasJugadas by rememberSaveable {
-        mutableStateOf(
-            videojuegoParaEditar?.horasJugadas?.toString() ?: ""
-        )
+        mutableStateOf(videojuegoParaEditar?.horasJugadas?.toString() ?: "")
     }
     var completado by rememberSaveable { mutableStateOf(videojuegoParaEditar?.completado ?: false) }
+    var intentoGuardar by rememberSaveable { mutableStateOf(false) }
+
+    val tituloInvalido = titulo.isBlank()
+    val horasParsed = horasJugadas.toIntOrNull()
+    val horasInvalidas = horasParsed == null || horasParsed < 0
 
     Column(
         modifier = Modifier
@@ -65,7 +66,13 @@ fun VideojuegoForm(
             value = titulo,
             onValueChange = { titulo = it },
             label = { Text("Título del videojuego") },
-            singleLine = true
+            singleLine = true,
+            isError = intentoGuardar && tituloInvalido,
+            supportingText = if (intentoGuardar && tituloInvalido) {
+                { Text("El título no puede estar vacío") }
+            } else {
+                null
+            }
         )
 
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -84,7 +91,6 @@ fun VideojuegoForm(
                         DropdownMenuItem(text = { Text(categoria.name) }, onClick = {
                             categoriaSeleccionada = categoria
                             expandido = false
-
                         })
                     }
                 }
@@ -101,41 +107,55 @@ fun VideojuegoForm(
             },
             label = { Text("Horas jugadas") },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            isError = intentoGuardar && horasInvalidas,
+            supportingText = if (intentoGuardar && horasInvalidas) {
+                {
+                    Text(
+                        if (horasJugadas.isBlank()) "Introduce las horas jugadas"
+                        else "Introduce un número entero válido"
+                    )
+                }
+            } else {
+                null
+            }
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Absolute.SpaceBetween
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text("Videojuego completado", style = MaterialTheme.typography.bodyMedium)
             Switch(
-                checked = completado, onCheckedChange = { completado = it })
+                checked = completado,
+                onCheckedChange = { completado = it }
+            )
         }
 
         Row(
-            modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OutlinedButton(
-                onClick = onCancelar, modifier = Modifier.weight(1f)
+                onClick = onCancelar,
+                modifier = Modifier.weight(1f)
             ) {
                 Text("Cancelar")
             }
             Button(
                 onClick = {
-                    val horas = horasJugadas.toIntOrNull() ?: 0
-                    onGuardar(titulo, categoriaSeleccionada, horas, completado)
+                    intentoGuardar = true
+                    if (!tituloInvalido && !horasInvalidas && horasParsed != null) {
+                        onGuardar(titulo.trim(), categoriaSeleccionada, horasParsed, completado)
+                    }
                 },
-                enabled = titulo.isNotBlank(),
                 modifier = Modifier.weight(1f)
             ) {
                 Text(if (videojuegoParaEditar == null) "Añadir" else "Guardar")
             }
-
         }
     }
-
 }
 
 @Preview(showBackground = true)
@@ -145,6 +165,6 @@ fun VideoJuegoFormPreview() {
         videojuegoParaEditar = null,
         categorias = listOf(Categoria.Estrategia, Categoria.Aventura, Categoria.RPG),
         onCancelar = {},
-        onGuardar = { string, categoria, i, bool -> }
+        onGuardar = { _, _, _, _ -> }
     )
 }
