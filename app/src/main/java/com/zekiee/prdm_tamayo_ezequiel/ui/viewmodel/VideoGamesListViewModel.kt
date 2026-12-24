@@ -1,23 +1,25 @@
 package com.zekiee.prdm_tamayo_ezequiel.ui.viewmodel
 
+import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.ViewModel
-import com.zekiee.prdm_tamayo_ezequiel.domain.data.DatosIniciales
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.zekiee.prdm_tamayo_ezequiel.domain.entity.Categoria
 import com.zekiee.prdm_tamayo_ezequiel.domain.entity.Videojuego
+import com.zekiee.prdm_tamayo_ezequiel.domain.localData.DatosIniciales
+import com.zekiee.prdm_tamayo_ezequiel.domain.localData.database.AppDatabase
 import com.zekiee.prdm_tamayo_ezequiel.ui.state.VideoGamesListState
+import kotlinx.coroutines.launch
 
-class VideoGamesViewModel : ViewModel() {
-    private var listaActual = DatosIniciales.videojuegosIniciales.toMutableList()
-    private var siguienteId = (listaActual.maxOfOrNull { it.id } ?: 0) + 1
+class VideoGamesViewModel(application: Application) : AndroidViewModel(application) {
+    private val dao = AppDatabase.getDataBase(application).videojuegoDao()
+    private var listaActual: List<Videojuego> = emptyList()
 
     val categorias: List<Categoria> = DatosIniciales.listaCategorias
 
-    var uiState by mutableStateOf<VideoGamesListState>(
-        VideoGamesListState.Exito(listaActual.toList())
-    )
+    var uiState by mutableStateOf<VideoGamesListState>(VideoGamesListState.Cargando)
         private set
 
     var textoBusqueda by mutableStateOf("")
@@ -33,7 +35,20 @@ class VideoGamesViewModel : ViewModel() {
         private set
 
     private var ultimoJuegoBorrado: Videojuego? = null
-    private var ultimaPosicionEliminado: Int = -1
+
+    init {
+        viewModelScope.launch {
+            if (dao.contarJuegos() == 0) {
+                val listaInicial = DatosIniciales.videojuegosIniciales.map { it.copy(id = 0) }
+                dao.insertarLista(listaInicial)
+            }
+
+            dao.obtenerTodos().collect { juegosDesdeBD ->
+                listaActual = juegosDesdeBD
+                filtrarVideoJuego()
+            }
+        }
+    }
 
     fun onCambiarTexto(texto: String) {
         textoBusqueda = texto
@@ -47,40 +62,34 @@ class VideoGamesViewModel : ViewModel() {
 
     fun deshacerBorrado() {
         val juego = ultimoJuegoBorrado ?: return
-        val posicionSegura = ultimaPosicionEliminado.coerceIn(0, listaActual.size)
-        listaActual.add(posicionSegura, juego)
         limpiarAvisoSnackBar()
-        filtrarVideoJuego()
+        viewModelScope.launch {
+            dao.insertar(juego)
+        }
     }
 
     fun limpiarAvisoSnackBar() {
         mensajeAviso = null
         puedeDeshacer = false
         ultimoJuegoBorrado = null
-        ultimaPosicionEliminado = -1
     }
 
     fun eliminarVideojuego(id: Int) {
-        val index = listaActual.indexOfFirst { it.id == id }
-        if (index != -1) {
-            ultimoJuegoBorrado = listaActual[index]
-            ultimaPosicionEliminado = index
-            listaActual.removeAt(index)
-            puedeDeshacer = true
-            mensajeAviso = "Videojuego eliminado: ${ultimoJuegoBorrado?.titulo}"
-            filtrarVideoJuego()
+        val juego = listaActual.find { it.id == id } ?: return
+        ultimoJuegoBorrado = juego
+        puedeDeshacer = true
+        mensajeAviso = "Videojuego eliminado: ${juego.titulo}"
+        viewModelScope.launch {
+            dao.eliminar(juego)
         }
     }
 
     fun editarVideoJuego(videoJuegoEditado: Videojuego) {
-        val index = listaActual.indexOfFirst { it.id == videoJuegoEditado.id }
-        if (index != -1) {
-            listaActual[index] = videoJuegoEditado
-            puedeDeshacer = false
-            ultimoJuegoBorrado = null
-            ultimaPosicionEliminado = -1
-            mensajeAviso = "Videojuego editado: ${videoJuegoEditado.titulo}"
-            filtrarVideoJuego()
+        puedeDeshacer = false
+        ultimoJuegoBorrado = null
+        mensajeAviso = "Videojuego editado: ${videoJuegoEditado.titulo}"
+        viewModelScope.launch {
+            dao.actualizar(videoJuegoEditado)
         }
     }
 
@@ -88,18 +97,18 @@ class VideoGamesViewModel : ViewModel() {
         titulo: String, categoria: Categoria, horasJugadas: Int, completado: Boolean
     ) {
         val nuevoJuego = Videojuego(
-            id = siguienteId++,
+            id = 0, // Room genera el ID con autoGenerate = true
             titulo = titulo.trim(),
             categoria = categoria,
             horasJugadas = horasJugadas,
             completado = completado
         )
-        listaActual.add(nuevoJuego)
         puedeDeshacer = false
         ultimoJuegoBorrado = null
-        ultimaPosicionEliminado = -1
         mensajeAviso = "Videojuego añadido: ${nuevoJuego.titulo}"
-        filtrarVideoJuego()
+        viewModelScope.launch {
+            dao.insertar(nuevoJuego)
+        }
     }
 
     fun obtenerJuegoPorId(id: Int): Videojuego? = listaActual.find { it.id == id }

@@ -1,4 +1,4 @@
-package com.zekiee.prdm_tamayo_ezequiel.domain.data
+package com.zekiee.prdm_tamayo_ezequiel.domain.localData
 
 import com.zekiee.prdm_tamayo_ezequiel.domain.entity.Categoria
 import com.zekiee.prdm_tamayo_ezequiel.domain.entity.Videojuego
