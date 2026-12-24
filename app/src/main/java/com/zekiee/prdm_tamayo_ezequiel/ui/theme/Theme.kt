@@ -14,6 +14,8 @@ import androidx.compose.ui.platform.LocalContext
 private val DarkColorScheme = darkColorScheme(
     primary = PrimaryNoche,
     onPrimary = OnPrimaryNoche,
+    primaryContainer = OnPrimaryNoche,
+    onPrimaryContainer = PrimaryNoche,
     background = BackgroundNoche,
     onBackground = TextoNoche,
     surface = SurfaceNoche,
@@ -25,6 +27,8 @@ private val DarkColorScheme = darkColorScheme(
 private val LightColorScheme = lightColorScheme(
     primary = PrimaryDia,
     onPrimary = OnPrimaryDia,
+    primaryContainer = OnPrimaryDia,
+    onPrimaryContainer = PrimaryDia,
     background = BackgroundDia,
     onBackground = TextoDia,
     surface = SurfaceDia,
@@ -32,6 +36,7 @@ private val LightColorScheme = lightColorScheme(
     surfaceVariant = SurfaceDia,
     surfaceContainer = SurfaceDia
 )
+
 @Composable
 fun PRDM_Tamayo_EzequielTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
