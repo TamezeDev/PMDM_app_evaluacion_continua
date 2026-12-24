@@ -67,11 +67,20 @@ class VideoGamesViewModel : ViewModel() {
         }
     }
 
+    fun editarVideoJuego(
+        videoJuegoEditado: Videojuego
+    ) {
+        uiState = VideoGamesListState.Cargando
+        var index = listaActual.indexOfFirst { it.id == videoJuegoEditado.id }
+        if (index != -1) {
+            listaActual[index] = videoJuegoEditado
+            mensajeAviso = "Videojuego editado ${videoJuegoEditado.titulo}"
+            filtrarVideoJuego()
+        }
+    }
+
     fun aniadirVideoJuego(
-        titulo: String,
-        categoria: Categoria,
-        horasJugadas: Int,
-        completado: Boolean
+        titulo: String, categoria: Categoria, horasJugadas: Int, completado: Boolean
     ) {
         uiState = VideoGamesListState.Cargando
         val idUltimo = listaActual.last().id
@@ -79,6 +88,8 @@ class VideoGamesViewModel : ViewModel() {
         mensajeAviso = "Videojuego añadido $titulo"
         filtrarVideoJuego()
     }
+
+    fun obtenerJuegoPorId(id: Int): Videojuego? = listaActual.find { it.id == id }
 
     private fun filtrarVideoJuego() {
         val listaFiltrada = listaActual.filter { juego ->

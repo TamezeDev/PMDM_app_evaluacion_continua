@@ -35,7 +35,9 @@ import com.zekiee.prdm_tamayo_ezequiel.ui.viewmodel.VideoGamesViewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun VideoGamesMainScreen(
-    viewModel: VideoGamesViewModel = viewModel()
+    viewModel: VideoGamesViewModel = viewModel(),
+    onIrCrear: () -> Unit,
+    onIrEditar: (idSeleccionado: Int) -> Unit
 ) {
     val uiState = viewModel.uiState
     val mensaje = viewModel.mensajeAviso
@@ -71,7 +73,7 @@ fun VideoGamesMainScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = {}) {
+            FloatingActionButton(onClick = { onIrCrear() }) {
                 Icon(
                     Icons.Default.Add,
                     contentDescription = "Añadir videojuego"
@@ -103,7 +105,7 @@ fun VideoGamesMainScreen(
                 is VideoGamesListState.Exito -> {
                     VideoGamesList(
                         uiState.videojuegos,
-                        onEditar = {},
+                        onEditar = { (idJuego) -> onIrEditar(idJuego) },
                         onEliminar = { viewModel.eliminarVideojuego(it) })
 
                 }
@@ -117,5 +119,5 @@ fun VideoGamesMainScreen(
 @Preview(showBackground = true)
 @Composable
 fun VideoGamesMainScreenPreview() {
-    VideoGamesMainScreen()
+    VideoGamesMainScreen(onIrCrear = {}, onIrEditar = {})
 }
